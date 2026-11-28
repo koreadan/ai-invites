@@ -25,7 +25,9 @@
     recent: 'aiinvites.recent.v1'
   };
 
-  const REPORT_THRESHOLD = SB.enabled ? 2 : 1;
+  // Two reports hide an invite only when writes actually reach the shared
+  // backend; a visitor working from the local pool sees it leave at once.
+  const reportThreshold = () => (remoteReady() ? 2 : 1);
   const RATE = { minGapMs: 15 * 1000, maxPerHour: 6 };
 
   /* ---------------------------------------------------------
@@ -462,8 +464,17 @@
     invites: [],
     claims: {},
     loading: true,
-    remoteError: false
+    remoteError: false,
+    remoteDown: false
   };
+
+  // The shared backend is used only while it answers. If it is unreachable or
+  // not provisioned yet (for example supabase_schema.sql has not been run),
+  // the site keeps working visitor-by-visitor from the local pool instead of
+  // failing on every copy, report and share.
+  function remoteReady() {
+    return SB.enabled && !state.remoteDown;
+  }
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -540,7 +551,7 @@
 
   async function loadInvites() {
     state.loading = true;
-    if (!SB.enabled) {
+    if (!remoteReady()) {
       state.invites = loadLocalInvites();
       state.loading = false;
       return;
@@ -553,9 +564,11 @@
         status: r.status, created_at: r.created_at
       }));
       state.remoteError = false;
+      state.remoteDown = false;
     } catch (err) {
       console.warn('[AI Invite Hub] Supabase read failed, falling back to local pool.', err);
       state.remoteError = true;
+      state.remoteDown = true;
       state.invites = loadLocalInvites();
     }
     state.loading = false;
@@ -588,7 +601,7 @@
 
     const nextRemaining = inv.remaining != null ? Math.max(0, inv.remaining - 1) : null;
 
-    if (SB.enabled) {
+    if (remoteReady()) {
       try {
         const out = await sbFetch('/rest/v1/rpc/claim_invite', {
           method: 'POST', body: JSON.stringify({ p_id: id })
@@ -620,7 +633,7 @@
     delete state.claims[id];
     writeJSON(LS.claims, state.claims);
 
-    if (SB.enabled && inv) {
+    if (remoteReady() && inv) {
       try {
         await sbFetch('/rest/v1/rpc/release_invite', { method: 'POST', body: JSON.stringify({ p_id: id }) });
         await loadInvites();
@@ -638,7 +651,7 @@
     const inv = state.invites.find((i) => i.id === id);
     if (!inv) return;
 
-    if (SB.enabled) {
+    if (remoteReady()) {
       try {
         const out = await sbFetch('/rest/v1/rpc/report_invite', {
           method: 'POST', body: JSON.stringify({ p_id: id })
@@ -656,14 +669,14 @@
     }
 
     const reports = (inv.reports || 0) + 1;
-    const used = reports >= REPORT_THRESHOLD || inv.mine;
+    const used = reports >= reportThreshold() || inv.mine;
     // Keep the row in state (so duplicate checks still know about it) but mark it used.
     patchLocalInvite(id, used ? { reports, status: 'used' } : { reports });
     toast(t('toastReported'));
   }
 
   async function submitInvite(payload) {
-    if (!SB.enabled) {
+    if (!remoteReady()) {
       const record = {
         id: 'mine-' + uid(), service: payload.service, kind: payload.kind,
         value: payload.value, code: payload.code || '',
