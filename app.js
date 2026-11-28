@@ -515,14 +515,20 @@
   }
 
   async function sbFetch(path, options = {}) {
+    // Publishable keys (sb_publishable_...) are not JWTs, so sending them as a
+    // Bearer token makes PostgREST reject the request with 401 Invalid JWT.
+    // The apikey header alone authenticates those keys.
+    const headers = {
+      apikey: SB.key,
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    };
+    if (!String(SB.key).startsWith('sb_publishable_')) {
+      headers.Authorization = `Bearer ${SB.key}`;
+    }
     const res = await fetch(SB.url + path, {
       ...options,
-      headers: {
-        apikey: SB.key,
-        Authorization: `Bearer ${SB.key}`,
-        'Content-Type': 'application/json',
-        ...(options.headers || {})
-      }
+      headers
     });
     if (!res.ok) {
       const text = await res.text().catch(() => '');
