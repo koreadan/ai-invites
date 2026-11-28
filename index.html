@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>AI 초대장 허브 · AI Invite Hub</title>
+<meta name="description" content="피클, 뮤즈, 부이, 키링, 팔리, 인스팅트, 큐의 초대 링크와 코드를 한곳에서 나누고 받는 커뮤니티 허브. 로그인 없이 무료로." />
+<meta name="color-scheme" content="light dark" />
+<meta property="og:title" content="AI 초대장 허브 · AI Invite Hub" />
+<meta property="og:description" content="AI 비서 7종의 초대 링크와 코드를 한곳에서. Community-shared invite links and codes for 7 AI assistants." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M20 32h24M32 20v24' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<a class="skip-link" href="#services" data-i18n="skip">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="AI Invite Hub">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <strong data-i18n="brand">AI 초대장 허브</strong>
+        <small data-i18n="brandSub">Invite Hub</small>
+      </span>
+    </a>
+    <div class="header-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" data-open-share>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5M5 13.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="shareCta">초대장 공유</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow" data-i18n="eyebrow">커뮤니티가 모은 초대장</p>
+      <h1 data-i18n="heroTitle">AI 비서 초대장,<br />한곳에서 나누고 받기</h1>
+      <p class="hero-sub" data-i18n="heroSub">피클, 뮤즈, 부이, 키링, 팔리, 인스팅트, 큐의 초대 링크와 코드를 모아 둡니다. 로그인 없이, 무료로.</p>
+      <div class="hero-cta">
+        <button type="button" class="btn btn-primary" data-open-share>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span data-i18n="heroCta">내 초대장 공유하기</span>
+        </button>
+        <a class="btn btn-ghost" href="#how" data-i18n="heroCta2">이용 방법 보기</a>
+      </div>
+      <ul class="trust">
+        <li data-i18n="trust1">로그인 불필요</li>
+        <li data-i18n="trust2">개인정보 수집 없음</li>
+        <li data-i18n="trust3">등록한 그대로 표시</li>
+      </ul>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="hero-card-top">
+        <span class="dot dot-a"></span><span class="dot dot-b"></span><span class="dot dot-c"></span>
+      </div>
+      <div class="hero-mock">
+        <div class="mock-row">
+          <span class="mock-mono" style="--c:#0f766e">P</span>
+          <div class="mock-lines"><span class="l1" data-i18n="mockName1">피클</span><span class="l2">pickle.com/i/••••</span></div>
+          <span class="mock-chip" data-i18n="mockChip">복사</span>
+        </div>
+        <div class="mock-row">
+          <span class="mock-mono" style="--c:#4f46e5">M</span>
+          <div class="mock-lines"><span class="l1" data-i18n="mockName2">뮤즈</span><span class="l2">FH0H7S</span></div>
+          <span class="mock-chip" data-i18n="mockChip">복사</span>
+        </div>
+        <div class="mock-row">
+          <span class="mock-mono" style="--c:#0ea5e9">P</span>
+          <div class="mock-lines"><span class="l1" data-i18n="mockName3">팔리</span><span class="l2">pally.com/r/••••</span></div>
+          <span class="mock-chip" data-i18n="mockChip">열기</span>
+        </div>
+      </div>
+      <p class="hero-card-foot" data-i18n="heroCardFoot">오늘 공유된 초대장 <b id="heroCount">0</b>개</p>
+    </div>
+  </section>
+
+  <section class="wrap controls" aria-label="Filters">
+    <div class="chips" id="filterChips" role="tablist"></div>
+    <p class="result-count" id="resultCount" aria-live="polite"></p>
+  </section>
+
+  <section class="wrap grid" id="services"></section>
+
+  <section class="wrap how" id="how">
+    <h2 data-i18n="howTitle">이렇게 사용해요</h2>
+    <ol class="how-list">
+      <li>
+        <span class="how-num">1</span>
+        <h3 data-i18n="how1t">서비스 고르기</h3>
+        <p data-i18n="how1d">초대 방식(링크·코드)과 가입 조건을 확인하세요. 지역 제한이나 인증 방식이 서비스마다 다릅니다.</p>
+      </li>
+      <li>
+        <span class="how-num">2</span>
+        <h3 data-i18n="how2t">복사해서 입력</h3>
+        <p data-i18n="how2d">링크는 열기만 하면 되고, 코드는 해당 서비스의 설정·가입 화면에서 입력합니다.</p>
+      </li>
+      <li>
+        <span class="how-num">3</span>
+        <h3 data-i18n="how3t">다 썼으면 알려주기</h3>
+        <p data-i18n="how3d">사용 완료를 눌러 주면 다른 사람이 헛걸음하지 않습니다. 초대장은 한 번 쓰면 돌아오지 않는 경우가 많아요.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap notice" aria-label="Notice">
+    <div class="notice-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 8v5m0 3.5v.5M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </div>
+    <div>
+      <h2 data-i18n="noticeTitle">알아두세요</h2>
+      <p data-i18n="noticeBody">이 사이트는 각 서비스의 공식 페이지가 아닙니다. 링크의 유효성과 남은 수량은 보장하지 않으며, 공유자가 등록한 내용을 그대로 보여 줍니다. 비밀번호·인증번호·전화번호·이메일 같은 개인정보는 절대 입력하지 마세요.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p data-i18n="footer1">커뮤니티가 만든 비공식 초대장 허브 · Community-run, unofficial invite hub</p>
+    <p class="footer-dim" data-i18n="footer2">각 상표와 서비스는 해당 회사의 자산입니다. 초대 혜택과 조건은 서비스에서 직접 확인하세요.</p>
+  </div>
+</footer>
+
+<!-- Share dialog -->
+<dialog id="shareDialog" class="dialog" aria-labelledby="shareTitle">
+  <form id="shareForm" novalidate>
+    <div class="dialog-head">
+      <div>
+        <h2 id="shareTitle" data-i18n="shareTitle">초대장 공유하기</h2>
+        <p class="dialog-sub" data-i18n="shareSub">가지고 있는 초대 링크나 코드를 나눠 주세요. 개인정보는 넣지 않아도 됩니다.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close-share aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="fService" data-i18n="fService">서비스</label>
+      <select id="fService" name="service" required></select>
+    </div>
+
+    <div class="field">
+      <span class="label" data-i18n="fKind">초대 종류</span>
+      <div class="seg" role="radiogroup" aria-label="Invite type">
+        <label class="seg-item"><input type="radio" name="kind" value="link" checked /><span data-i18n="fKindLink">링크</span></label>
+        <label class="seg-item"><input type="radio" name="kind" value="code" /><span data-i18n="fKindCode">코드</span></label>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="fValue" id="fValueLabel" data-i18n="fLink">초대 링크</label>
+      <input id="fValue" name="value" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="https://" data-i18n-placeholder="fLinkPh" maxlength="400" required />
+      <p class="hint" id="valueHint" data-i18n="fValueHint">공유자가 준 링크를 그대로 붙여 주세요.</p>
+    </div>
+
+    <div class="field">
+      <label for="fCode"><span data-i18n="fCode">코드</span> <span class="opt" data-i18n="optional">(선택)</span></label>
+      <input id="fCode" name="code" type="text" autocomplete="off" spellcheck="false" maxlength="80"
+             placeholder="ABC123" data-i18n-placeholder="fCodePh" />
+      <p class="hint" data-i18n="fCodeHint">링크에 코드가 들어 있으면 비워 두어도 자동으로 채워집니다.</p>
+    </div>
+
+    <div class="row-2">
+      <div class="field">
+        <label for="fRemaining"><span data-i18n="fRemaining">남은 수량</span> <span class="opt" data-i18n="optional">(선택)</span></label>
+        <input id="fRemaining" name="remaining" type="number" inputmode="numeric" min="1" max="500" step="1"
+               placeholder="—" />
+      </div>
+      <div class="field">
+        <label for="fNote"><span data-i18n="fNote">한 줄 메모</span> <span class="opt" data-i18n="optional">(선택)</span></label>
+        <input id="fNote" name="note" type="text" maxlength="100" placeholder="" data-i18n-placeholder="fNotePh" />
+      </div>
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="fWebsite">Website</label>
+      <input id="fWebsite" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <p class="form-error" id="formError" role="alert" hidden></p>
+    <p class="form-privacy" data-i18n="formPrivacy">등록한 내용은 누구나 볼 수 있어요. 전화번호·이메일·비밀번호는 절대 넣지 마세요.</p>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" data-close-share data-i18n="cancel">취소</button>
+      <button type="submit" class="btn btn-primary" id="shareSubmit" data-i18n="submit">공유하기</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirm dialog -->
+<dialog id="confirmDialog" class="dialog dialog-sm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle" data-i18n="confirmTitle">사용 완료로 표시할까요?</h2>
+  <p class="dialog-sub" id="confirmBody" data-i18n="confirmBody">이 초대장은 목록에서 숨겨집니다. 남은 수량이 있다면 코드를 다시 공유해 주세요.</p>
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-ghost" data-close-confirm data-i18n="cancel">취소</button>
+    <button type="button" class="btn btn-danger" id="confirmOk" data-i18n="confirmOk">사용 완료</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
