@@ -404,6 +404,16 @@
       remaining: null, claims: 0, reports: 0, status: 'active', seed: true
     },
     {
+      id: 'seed-pickle-3', service: 'pickle', kind: 'link',
+      value: 'https://pickle.com/i/95KM6VMZVLMZ',
+      code: '95KM6VMZVLMZ',
+      note: {
+        ko: '가입을 마치면 양쪽에 전체 초기화 티켓',
+        en: 'Full-reset ticket for both sides after sign-up'
+      },
+      remaining: null, claims: 0, reports: 0, status: 'active', seed: true
+    },
+    {
       id: 'seed-muse', service: 'muse', kind: 'code',
       value: 'FH0H7S',
       code: 'FH0H7S',
