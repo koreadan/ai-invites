@@ -97,7 +97,6 @@
       open: '열기',
       report: '다 썼어요',
       claimedChip: '내가 받음',
-      pinnedChip: '📌 고정',
       undo: '취소',
       remainingChip: '{n}장 남음',
       lastOne: '마지막 1장',
@@ -193,7 +192,6 @@
       open: 'Open',
       report: 'Used up',
       claimedChip: 'Mine',
-      pinnedChip: '📌 Pinned',
       undo: 'Undo',
       remainingChip: '{n} left',
       lastOne: 'Last one',
@@ -389,6 +387,16 @@
       id: 'seed-pickle', service: 'pickle', kind: 'link',
       value: 'https://pickle.com/i/3BZLMBZQ6PVX',
       code: '3BZLMBZQ6PVX',
+      note: {
+        ko: '가입을 마치면 양쪽에 전체 초기화 티켓',
+        en: 'Full-reset ticket for both sides after sign-up'
+      },
+      remaining: null, claims: 0, reports: 0, status: 'active', seed: true
+    },
+    {
+      id: 'seed-pickle-2', service: 'pickle', kind: 'link',
+      value: 'https://pickle.com/i/TCKZFJ4VWNPK',
+      code: 'TCKZFJ4VWNPK',
       note: {
         ko: '가입을 마치면 양쪽에 전체 초기화 티켓',
         en: 'Full-reset ticket for both sides after sign-up'
@@ -899,12 +907,11 @@
     const openHref = isCode ? (svc ? svc.site : '') : inv.value;
 
     return `
-      <li class="invite ${claimed ? 'is-mine' : ''}${pinned ? ' is-pinned' : ''}" data-id="${esc(inv.id)}">
+      <li class="invite${claimed ? ' is-mine' : ''}" data-id="${esc(inv.id)}" data-pinned="${pinned ? 'true' : 'false'}">
         <div class="invite-main">
           <code class="invite-value ${isCode ? 'is-code' : ''}" title="${esc(shown)}">${esc(shown)}</code>
           ${inv.note ? `<p class="invite-note">${esc(inv.note)}</p>` : ''}
           <div class="invite-meta">
-            ${pinned ? `<span class="pill pill-pinned">${esc(t('pinnedChip'))}</span>` : ''}
             ${remainingPill(inv)}
             ${isNew ? `<span class="pill">${esc(t('newPill'))}</span>` : ''}
             ${claimed ? `<button type="button" class="pill pill-mine" data-action="unclaim" data-id="${esc(inv.id)}" style="cursor:pointer">${esc(t('undo'))}</button>` : ''}

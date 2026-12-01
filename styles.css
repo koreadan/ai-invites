@@ -328,10 +328,6 @@ a { color: inherit; }
 }
 .invite-main { min-width: 0; }
 .invite.is-mine { border-color: var(--accent-line); background: var(--accent-soft); }
-.invite.is-pinned {
-  border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 5%, var(--surface-2)), var(--surface-2) 70%);
-}
 .invite-value {
   display: block; max-width: 100%; font-family: var(--mono); font-size: .8rem; font-weight: 600;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -345,10 +341,6 @@ a { color: inherit; }
   background: var(--surface); border: 1px solid var(--border); color: var(--muted);
 }
 .pill-mine { color: var(--accent); border-color: var(--accent-line); background: var(--surface); }
-.pill-pinned {
-  color: var(--accent-strong); border-color: var(--accent-line);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface)); font-weight: 750;
-}
 .pill-low { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
 .invite-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 

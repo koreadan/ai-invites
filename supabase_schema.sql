@@ -151,6 +151,11 @@ values
    '3BZLMBZQ6PVX',
    '가입을 마치면 양쪽에 전체 초기화 티켓', null),
 
+  ('pickle', 'link',
+   'https://pickle.com/i/TCKZFJ4VWNPK',
+   'TCKZFJ4VWNPK',
+   '가입을 마치면 양쪽에 전체 초기화 티켓', null),
+
   ('muse', 'code',
    'FH0H7S',
    'FH0H7S',
