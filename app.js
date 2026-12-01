@@ -97,6 +97,7 @@
       open: '열기',
       report: '다 썼어요',
       claimedChip: '내가 받음',
+      pinnedChip: '📌 고정',
       undo: '취소',
       remainingChip: '{n}장 남음',
       lastOne: '마지막 1장',
@@ -192,6 +193,7 @@
       open: 'Open',
       report: 'Used up',
       claimedChip: 'Mine',
+      pinnedChip: '📌 Pinned',
       undo: 'Undo',
       remainingChip: '{n} left',
       lastOne: 'Last one',
@@ -504,12 +506,70 @@
   const L = (obj) => (obj && (obj[state.lang] || obj.ko || obj.en)) || '';
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now() + '-' + Math.random().toString(36).slice(2));
   const normalize = (value) => String(value || '').trim().toLowerCase().replace(/\/+$/, '');
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const isRowId = (id) => UUID_RE.test(String(id || ''));
+  const isPinned = (inv) => Boolean(inv && inv.pinned);
   const svcLabel = (svc) => {
     const n = svc.name[state.lang];
     const e = (svc.en || '').toLowerCase();
     const same = !e || e === n.toLowerCase() || e.startsWith(n.toLowerCase() + ' ');
     return same ? n : `${n} · ${svc.en}`;
   };
+
+  /* ---------------------------------------------------------
+     Owner invites — always present, always first
+     --------------------------------------------------------- */
+  function matchesSeed(seed, row) {
+    if (!row) return false;
+    if (row.id === seed.id) return true;
+    if (normalize(row.value) === normalize(seed.value)) return true;
+    if (seed.code && row.code && row.service === seed.service && normalize(row.code) === normalize(seed.code)) return true;
+    return false;
+  }
+
+  // Dan's own invites are rebuilt from SEEDS on every load, so they stay on the
+  // page at the very top no matter what the shared backend answers: a missing
+  // row (vooy/keyring were dropped once), a row flipped to 'used' by two
+  // reports, or a remaining count that ran out. Live counts are merged in.
+  function withOwnerInvites(rows) {
+    const list = Array.isArray(rows) ? rows : [];
+    const used = new Set();
+    const owned = SEEDS.map((seed) => {
+      const hit = list.find((row) => !used.has(row) && matchesSeed(seed, row));
+      if (hit) used.add(hit);
+      const live = hit || {};
+      return {
+        id: hit ? hit.id : seed.id,
+        seedId: seed.id,
+        service: seed.service,
+        kind: seed.kind,
+        value: seed.value,
+        code: seed.code,
+        note: L(seed.note),
+        remaining: live.remaining != null ? live.remaining : seed.remaining,
+        claims: live.claims != null ? live.claims : (seed.claims || 0),
+        reports: live.reports != null ? live.reports : (seed.reports || 0),
+        created_at: live.created_at || null,
+        status: 'active',
+        seed: true,
+        pinned: true,
+        live: Boolean(hit)
+      };
+    });
+    const community = list
+      .filter((row) => !used.has(row) && row.status === 'active')
+      .map((row) => ({ ...row, pinned: false }))
+      .sort((a, b) => new Date(a.created_at || 0).getTime() - new Date(b.created_at || 0).getTime());
+    return [...owned, ...community];
+  }
+
+  // Seed notes exist in both languages, so re-flatten them on a language switch.
+  function flattenSeedNotes() {
+    state.invites = state.invites.map((inv) => {
+      const seed = SEEDS.find((s) => s.id === (inv.seedId || inv.id));
+      return seed ? { ...inv, note: L(seed.note) } : inv;
+    });
+  }
 
   /* ---------------------------------------------------------
      Storage / data adapters
@@ -522,7 +582,7 @@
       note: L(s.note),
       ...(overrides[s.id] || {})
     }));
-    return [...seeded, ...mine];
+    return withOwnerInvites([...seeded, ...mine]);
   }
 
   async function sbFetch(path, options = {}) {
@@ -558,11 +618,12 @@
     }
     try {
       const rows = await sbFetch('/rest/v1/invites?select=*&status=eq.active&order=created_at.asc');
-      state.invites = (rows || []).map((r) => ({
+      const mapped = (rows || []).map((r) => ({
         id: r.id, service: r.service, kind: r.kind, value: r.value, code: r.code,
         note: r.note, remaining: r.remaining, claims: r.claims, reports: r.reports,
         status: r.status, created_at: r.created_at
       }));
+      state.invites = withOwnerInvites(mapped);
       state.remoteError = false;
       state.remoteDown = false;
     } catch (err) {
@@ -600,15 +661,23 @@
     if (inv.remaining != null && inv.remaining <= 0) return { ok: false };
 
     const nextRemaining = inv.remaining != null ? Math.max(0, inv.remaining - 1) : null;
+    const pinned = isPinned(inv);
 
-    if (remoteReady()) {
+    // A pinned invite whose row is absent from the backend has a synthetic id;
+    // there is nothing to claim remotely, so it is tracked on this device only.
+    if (remoteReady() && isRowId(id)) {
       try {
         const out = await sbFetch('/rest/v1/rpc/claim_invite', {
           method: 'POST', body: JSON.stringify({ p_id: id })
         });
         const row = Array.isArray(out) ? out[0] : out;
         state.invites = state.invites.map((i) => i.id === id
-          ? { ...i, remaining: row?.remaining ?? nextRemaining, claims: row?.claims ?? (i.claims || 0) + 1, status: row?.status || i.status }
+          ? {
+              ...i,
+              remaining: row?.remaining ?? nextRemaining,
+              claims: row?.claims ?? (i.claims || 0) + 1,
+              status: pinned ? 'active' : (row?.status || i.status)
+            }
           : i);
       } catch (err) {
         console.warn('[AI Invite Hub] claim failed', err);
@@ -618,7 +687,7 @@
       patchLocalInvite(id, {
         remaining: nextRemaining,
         claims: (inv.claims || 0) + 1,
-        status: nextRemaining === 0 ? 'used' : inv.status
+        status: pinned ? 'active' : (nextRemaining === 0 ? 'used' : inv.status)
       });
     }
 
@@ -633,7 +702,7 @@
     delete state.claims[id];
     writeJSON(LS.claims, state.claims);
 
-    if (remoteReady() && inv) {
+    if (remoteReady() && inv && isRowId(id)) {
       try {
         await sbFetch('/rest/v1/rpc/release_invite', { method: 'POST', body: JSON.stringify({ p_id: id }) });
         await loadInvites();
@@ -649,7 +718,7 @@
 
   async function reportInvite(id) {
     const inv = state.invites.find((i) => i.id === id);
-    if (!inv) return;
+    if (!inv || isPinned(inv)) return; // owner invites are never reported or hidden
 
     if (remoteReady()) {
       try {
@@ -825,15 +894,17 @@
     const isCode = inv.kind === 'code';
     const shown = isCode ? (inv.code || inv.value) : inv.value;
     const claimed = Boolean(state.claims[inv.id]);
+    const pinned = isPinned(inv);
     const isNew = inv.created_at && (Date.now() - new Date(inv.created_at).getTime() < 24 * 3600 * 1000) && !inv.seed;
     const openHref = isCode ? (svc ? svc.site : '') : inv.value;
 
     return `
-      <li class="invite ${claimed ? 'is-mine' : ''}" data-id="${esc(inv.id)}">
+      <li class="invite ${claimed ? 'is-mine' : ''}${pinned ? ' is-pinned' : ''}" data-id="${esc(inv.id)}">
         <div class="invite-main">
           <code class="invite-value ${isCode ? 'is-code' : ''}" title="${esc(shown)}">${esc(shown)}</code>
           ${inv.note ? `<p class="invite-note">${esc(inv.note)}</p>` : ''}
           <div class="invite-meta">
+            ${pinned ? `<span class="pill pill-pinned">${esc(t('pinnedChip'))}</span>` : ''}
             ${remainingPill(inv)}
             ${isNew ? `<span class="pill">${esc(t('newPill'))}</span>` : ''}
             ${claimed ? `<button type="button" class="pill pill-mine" data-action="unclaim" data-id="${esc(inv.id)}" style="cursor:pointer">${esc(t('undo'))}</button>` : ''}
@@ -847,8 +918,8 @@
           </button>
           ${openHref ? `<a class="btn btn-ghost btn-xs" href="${esc(openHref)}" target="_blank" rel="noopener noreferrer"
                 data-action="open" data-id="${esc(inv.id)}" aria-label="${esc(t('openA11y'))}">${esc(t('open'))} ↗</a>` : ''}
-          <button type="button" class="btn btn-quiet btn-xs" data-action="report" data-id="${esc(inv.id)}"
-                  aria-label="${esc(t('reportA11y'))}">${esc(t('report'))}</button>
+          ${pinned ? '' : `<button type="button" class="btn btn-quiet btn-xs" data-action="report" data-id="${esc(inv.id)}"
+                  aria-label="${esc(t('reportA11y'))}">${esc(t('report'))}</button>`}
         </div>
       </li>
     `;
@@ -929,11 +1000,7 @@
     state.lang = lang === 'en' ? 'en' : 'ko';
     if (persist) writeJSON(LS.lang, state.lang);
     // notes were flattened at load; re-flatten seeds for the other language where needed
-    state.invites = state.invites.map((inv) => {
-      const seed = SEEDS.find((s) => s.id === inv.id);
-      if (seed) return { ...inv, note: L(seed.note) };
-      return inv;
-    });
+    flattenSeedNotes();
     fillServiceSelect();
     render();
   }
@@ -1164,7 +1231,7 @@
 
   function askReport(id) {
     const inv = state.invites.find((i) => i.id === id);
-    if (!inv) return;
+    if (!inv || isPinned(inv)) return;
     pendingReportId = id;
     const dlg = $('#confirmDialog');
     $('#confirmBody').textContent = t('confirmBody');
@@ -1179,6 +1246,7 @@
     if (dlg.open) dlg.close();
     if (!id) return;
     const inv = state.invites.find((i) => i.id === id);
+    if (isPinned(inv)) return;
     await reportInvite(id);
     if (inv && (state.claims[id])) { /* keep */ }
     render();
@@ -1293,10 +1361,7 @@
     syncKindUI();
     bindEvents();
     await loadInvites();
-    state.invites = state.invites.map((inv) => {
-      const seed = SEEDS.find((s) => s.id === inv.id);
-      return seed ? { ...inv, note: L(seed.note) } : inv;
-    });
+    flattenSeedNotes();
     render();
 
     if (state.remoteError) {
