@@ -925,8 +925,8 @@
           </button>
           ${openHref ? `<a class="btn btn-ghost btn-xs" href="${esc(openHref)}" target="_blank" rel="noopener noreferrer"
                 data-action="open" data-id="${esc(inv.id)}" aria-label="${esc(t('openA11y'))}">${esc(t('open'))} ↗</a>` : ''}
-          ${pinned ? '' : `<button type="button" class="btn btn-quiet btn-xs" data-action="report" data-id="${esc(inv.id)}"
-                  aria-label="${esc(t('reportA11y'))}">${esc(t('report'))}</button>`}
+          <button type="button" class="btn btn-quiet btn-xs" data-action="report" data-id="${esc(inv.id)}"
+                  aria-label="${esc(t('reportA11y'))}">${esc(t('report'))}</button>
         </div>
       </li>
     `;
