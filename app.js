@@ -435,8 +435,8 @@
     },
     {
       id: 'seed-vooy', service: 'vooy', kind: 'link',
-      value: 'https://link.vooy.com/invite?invite_code=VY-YDH5-FNHP&fallback_desktop=https%3A%2F%2Fapp.vooy.com%2Finvite%2FVY-YDH5-FNHP',
-      code: 'VY-YDH5-FNHP',
+      value: 'https://link.vooy.com/invite?invite_code=VY-486G-C8KC&fallback_desktop=https%3A%2F%2Fapp.vooy.com%2Finvite%2FVY-486G-C8KC',
+      code: 'VY-486G-C8KC',
       note: {
         ko: '1인 3장 · 링크로 설치하면 초대장이 바로 열려요',
         en: 'Three per member · the link opens the invitation after install'

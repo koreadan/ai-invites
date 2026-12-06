@@ -172,8 +172,8 @@ values
    '가입 후 48시간 안에 설정에서 입력 · 양쪽 10억 토큰', null),
 
   ('vooy', 'link',
-   'https://link.vooy.com/invite?invite_code=VY-YDH5-FNHP&fallback_desktop=https%3A%2F%2Fapp.vooy.com%2Finvite%2FVY-YDH5-FNHP',
-   'VY-YDH5-FNHP',
+   'https://link.vooy.com/invite?invite_code=VY-486G-C8KC&fallback_desktop=https%3A%2F%2Fapp.vooy.com%2Finvite%2FVY-486G-C8KC',
+   'VY-486G-C8KC',
    '1인 3장 · 링크로 설치하면 초대장이 바로 열려요', null),
 
   ('keyring', 'link',
